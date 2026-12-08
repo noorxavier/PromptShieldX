@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # PromptShield-X
 
 A prompt-injection detection project.
@@ -15,3 +16,6 @@ A prompt-injection detection project.
 ```bash
 python -m app.main
 ```
+=======
+# PromptShieldX
+>>>>>>> 4c4b5822ad0910777d752af6a0b32144b3fec464
