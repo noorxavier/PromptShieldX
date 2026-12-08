@@ -57,3 +57,5 @@ joblib==1.6.0
 matplotlib==3.10.8
 seaborn==0.13.2
 pytest==9.2.0
+sentence-transformers==5.1.2
+faiss-cpu==1.12.0
