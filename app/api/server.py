@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import router
 from app.detection.ensemble_detector import EnsembleDetector
@@ -9,16 +10,14 @@ from app.detection.ensemble_detector import EnsembleDetector
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("\n======================================")
-    print("       PROMPTSHIELD X API")
+    print("          PROMPTSHIELD X API")
     print("======================================")
 
     print("Loading detection engines...")
-
-    # Load models once at startup
     app.state.detector = EnsembleDetector()
 
-    print("All configured detection engines initialized.")
-    print("PromptShield X API is ready.")
+    print("Detection engines initialized.")
+    print("API is ready.")
 
     yield
 
@@ -27,13 +26,20 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="PromptShield X API",
-    description=(
-        "An ensemble-based prompt injection detection API "
-        "using rule-based, statistical, ML, semantic and "
-        "transformer-based detection engines."
-    ),
+    description="AI-powered prompt injection detection system",
     version="1.0.0",
     lifespan=lifespan
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"]
 )
 
 app.include_router(router)
@@ -44,6 +50,6 @@ def root():
     return {
         "name": "PromptShield X",
         "version": "1.0.0",
-        "message": "Prompt security detection API is running",
+        "status": "running",
         "documentation": "/docs"
     }
