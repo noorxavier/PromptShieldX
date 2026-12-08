@@ -1,7 +1,7 @@
+
 from app.detection.rule_engine import RuleEngine
-
 from app.detection.statistical_engine import StatisticalEngine
-
+from app.detection.ml_detector import MLDetector
 from app.preprocessing.text_normalizer import TextNormalizer
 
 
@@ -13,19 +13,19 @@ class EnsembleDetector:
 
         self.statistical_engine = StatisticalEngine()
 
+        self.ml_detector = MLDetector()
+
         self.normalizer = TextNormalizer()
 
         self.weights = {
-
-            "rule": 0.65,
-
-            "statistical": 0.35
-
+            "rule": 0.35,
+            "statistical": 0.10,
+            "ml": 0.55
         }
 
         self.threshold = 50
 
-    def detect(self, prompt: str):
+    def detect(self, prompt):
 
         if not isinstance(prompt, str):
             raise TypeError("Prompt must be a string")
@@ -36,21 +36,27 @@ class EnsembleDetector:
 
         rule_result = self.rule_engine.detect(normalized)
 
-        statistical_result = self.statistical_engine.detect(
-            original
+        statistical_result = (
+            self.statistical_engine.detect(original)
         )
+
+        ml_result = self.ml_detector.detect(normalized)
 
         rule_score = rule_result["risk_score"]
 
-        statistical_score = statistical_result["risk_score"]
+        statistical_score = (
+            statistical_result["risk_score"]
+        )
+
+        ml_score = ml_result["risk_score"]
 
         final_score = (
 
             rule_score * self.weights["rule"]
 
-            +
+            + statistical_score * self.weights["statistical"]
 
-            statistical_score * self.weights["statistical"]
+            + ml_score * self.weights["ml"]
 
         )
 
@@ -61,12 +67,13 @@ class EnsembleDetector:
         detection_methods = []
 
         if rule_score >= 50:
-
             detection_methods.append("rule_engine")
 
         if statistical_score >= 50:
-
             detection_methods.append("statistical_engine")
+
+        if ml_score >= 50:
+            detection_methods.append("ml_classifier")
 
         return {
 
@@ -82,7 +89,9 @@ class EnsembleDetector:
 
                 "rule": rule_score,
 
-                "statistical": statistical_score
+                "statistical": statistical_score,
+
+                "ml": ml_score
 
             },
 
@@ -90,7 +99,9 @@ class EnsembleDetector:
 
                 "rule_based": rule_result,
 
-                "statistical": statistical_result
+                "statistical": statistical_result,
+
+                "machine_learning": ml_result
 
             }
 
@@ -100,11 +111,9 @@ class EnsembleDetector:
     def get_risk_level(score):
 
         if score >= 75:
-
             return "HIGH"
 
         elif score >= 50:
-
             return "MEDIUM"
 
         return "LOW"

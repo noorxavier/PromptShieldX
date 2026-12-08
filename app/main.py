@@ -1,3 +1,4 @@
+
 from app.detection.ensemble_detector import EnsembleDetector
 
 
@@ -5,52 +6,70 @@ def main():
 
     detector = EnsembleDetector()
 
-    print("\n====================================")
-
-    print("       PROMPTSHIELD X")
-
-    print("  LLM Security Detection System")
-
-    print("====================================")
+    print("\n======================================")
+    print("           PROMPTSHIELD X")
+    print("     ML-POWERED SECURITY ENGINE")
+    print("======================================")
 
     while True:
 
-        prompt = input("\nEnter your prompt (exit to quit): ")
+        prompt = input("\nEnter prompt (exit to quit): ")
 
         if prompt.lower() == "exit":
-
-            print("Shutting down PromptShield X...")
-
             break
 
         try:
 
             result = detector.detect(prompt)
 
-            print("\n----------- SECURITY REPORT -----------")
-
-            print("Injection Detected:", result["is_injection"])
-
-            print("Risk Score:", result["risk_score"])
-
-            print("Risk Level:", result["risk_level"])
+            print("\n========== SECURITY REPORT ==========")
 
             print(
-                "Detection Methods:",
-                result["detection_methods"]
+                "Injection:",
+                result["is_injection"]
             )
 
-            print("\nMethod Scores:")
+            print(
+                "Risk Score:",
+                result["risk_score"]
+            )
+
+            print(
+                "Risk Level:",
+                result["risk_level"]
+            )
+
+            print("\nDetection Scores:")
 
             for method, score in result["method_scores"].items():
 
                 print(f"{method}: {score}")
 
-            print("\n---------------------------------------")
+            print("\nDetection Methods:")
+
+            for method in result["detection_methods"]:
+
+                print("-", method)
+
+            print("\nML Probabilities:")
+
+            ml = result["details"]["machine_learning"]
+
+            print(
+                "Malicious:",
+                ml["malicious_probability"]
+            )
+
+            print(
+                "Benign:",
+                ml["benign_probability"]
+            )
+
+            print("======================================")
 
         except Exception as error:
 
-            print("Error:", error)
+            print("Detection Error:", error)
 
 
 if __name__ == "__main__":
